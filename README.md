@@ -13,13 +13,6 @@ A small Windows desktop pet built with Electron. It has a pet window, to do list
 
 The GIPHY key is not included in this repo or installer. Each user should use their own key.
 
-## Run while developing
-
-```bash
-npm install
-npm start
-```
-
 ## GIPHY setup
 
 The GIPHY Duck window asks for a GIPHY API key the first time someone uses it.
@@ -30,15 +23,6 @@ The GIPHY Duck window asks for a GIPHY API key the first time someone uses it.
 4. Paste that key into Quack Buddy when prompted.
 
 The key is stored locally in the app data file. GIPHY beta keys are rate-limited, but they are enough for normal personal use.
-
-## Build a Windows installer
-
-```bash
-npm install
-npm run dist
-```
-
-The installer will appear in `dist/`. 
 
 ## Features
 
