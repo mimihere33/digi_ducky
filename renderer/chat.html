@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=340">
+  <title>Chat - Quack Buddy</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .content {
+      justify-content: flex-start;
+      gap: 8px;
+      padding-top: 10px;
+    }
+
+    .chat-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .duck-face {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+    }
+
+    .chat-title {
+      min-width: 0;
+    }
+
+    .chat-title .page-title {
+      text-align: left;
+    }
+
+    .chat-status,
+    .setup-copy {
+      color: var(--text-dim);
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    .setup {
+      width: 100%;
+      padding: 11px;
+      display: none;
+      gap: 9px;
+    }
+
+    .setup.visible {
+      display: grid;
+    }
+
+    .setup-actions {
+      display: flex;
+      gap: 7px;
+    }
+
+    .text-btn {
+      min-height: 30px;
+      padding: 0 9px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--accent);
+      color: white;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .text-btn.secondary {
+      background: var(--panel-strong);
+      color: var(--text);
+    }
+
+    .messages {
+      width: 100%;
+      height: 206px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    .setup.visible + .messages {
+      height: 128px;
+    }
+
+    .messages::-webkit-scrollbar {
+      display: none;
+    }
+
+    .message {
+      max-width: 90%;
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .message.user {
+      align-self: flex-end;
+      background: var(--accent);
+      color: white;
+    }
+
+    .message.assistant {
+      align-self: flex-start;
+      background: var(--panel-strong);
+      color: var(--text);
+    }
+
+    .gif-card {
+      width: 100%;
+      max-width: 220px;
+      padding: 8px;
+      display: grid;
+      gap: 7px;
+      border-radius: 12px;
+      background: var(--panel-strong);
+    }
+
+    .gif-card video {
+      width: 100%;
+      max-height: 142px;
+      border-radius: 9px;
+      background: rgba(0, 0, 0, 0.18);
+      object-fit: contain;
+    }
+
+    .gif-title {
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .gif-link {
+      width: fit-content;
+      border: 0;
+      background: transparent;
+      color: var(--accent);
+      cursor: pointer;
+      padding: 0;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .input-row {
+      width: 100%;
+      display: flex;
+      gap: 7px;
+    }
+
+    .chat-input {
+      flex: 1;
+      min-width: 0;
+      height: 34px;
+      padding: 8px 10px;
+      border: 1px solid var(--stroke);
+      border-radius: 8px;
+      outline: 0;
+      background: var(--panel-strong);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .chat-input:focus {
+      border-color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <div class="titlebar">
+      <button class="window-btn theme" title="Change background theme" onclick="cycleTheme()">theme</button>
+      <button class="window-btn close" title="Close" onclick="window.buddy.closeApp()">close</button>
+    </div>
+
+    <nav class="side-nav" data-side-nav></nav>
+
+    <main class="content">
+      <header class="chat-head">
+        <svg class="duck-face" viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="23" fill="#ffe48a"/>
+          <path d="M34 34h18c4 0 6 5 3 8l-5 5H34Z" fill="#ff9d4d"/>
+          <circle cx="24" cy="27" r="4" fill="#34313a"/>
+          <path d="M18 18c4-6 13-8 20-4" stroke="#f7c94f" stroke-width="5" fill="none" stroke-linecap="round"/>
+        </svg>
+        <div class="chat-title">
+          <h1 class="page-title">GIPHY duck</h1>
+          <div class="chat-status" id="chat-status">Ready</div>
+        </div>
+      </header>
+
+      <section class="setup panel" id="setup">
+        <div class="setup-copy">
+          First time setup: make a free GIPHY developer account, create an API key, then paste it here. Beta keys are enough for normal use.
+        </div>
+        <div class="setup-actions">
+          <button class="text-btn secondary" id="open-giphy" type="button">Get key</button>
+          <input class="chat-input" id="api-key-input" type="password" placeholder="Paste GIPHY API key">
+          <button class="text-btn" id="save-key" type="button">Save</button>
+        </div>
+      </section>
+
+      <section class="messages panel" id="messages"></section>
+
+      <form class="input-row" id="chat-form">
+        <input class="chat-input" id="chat-input" placeholder="Search a video meme" maxlength="50">
+        <button class="icon-btn" id="send-btn" title="Search GIPHY" aria-label="Search GIPHY">></button>
+      </form>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    const GIPHY_DASHBOARD_URL = 'https://developers.giphy.com/dashboard/';
+    let store = { chat: [], theme: 'candy', giphyApiKey: '' };
+    let busy = false;
+
+    async function init() {
+      await bootShell('chat');
+      store = await window.buddy.getStore();
+      if (!Array.isArray(store.chat) || store.chat.length === 0) {
+        store.chat = [{ role: 'assistant', content: 'Quack. Send me a prompt and I will fetch a looping video meme from GIPHY.' }];
+      }
+
+      document.getElementById('chat-form').addEventListener('submit', sendMessage);
+      document.getElementById('open-giphy').addEventListener('click', () => window.buddy.openExternal(GIPHY_DASHBOARD_URL));
+      document.getElementById('save-key').addEventListener('click', saveApiKey);
+      document.getElementById('api-key-input').addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') saveApiKey();
+      });
+      renderSetup();
+      renderMessages();
+    }
+
+    function renderSetup() {
+      const setup = document.getElementById('setup');
+      setup.classList.toggle('visible', !store.giphyApiKey);
+      document.getElementById('chat-status').textContent = store.giphyApiKey ? 'Ready' : 'Needs GIPHY key';
+    }
+
+    function renderMessages() {
+      const messages = document.getElementById('messages');
+      messages.innerHTML = store.chat.map(renderMessage).join('');
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function renderMessage(message) {
+      if (message.gif) {
+        return `
+          <div class="message assistant gif-card">
+            <video src="${escapeHtml(message.gif.mp4)}" autoplay loop muted controls playsinline></video>
+            <div class="gif-title">${escapeHtml(message.gif.title || 'GIPHY result')}</div>
+            ${message.gif.url ? `<button class="gif-link" data-open-url="${escapeHtml(message.gif.url)}">Open on GIPHY</button>` : ''}
+          </div>
+        `;
+      }
+
+      return `<div class="message ${message.role === 'user' ? 'user' : 'assistant'}">${escapeHtml(message.content)}</div>`;
+    }
+
+    async function saveApiKey() {
+      const input = document.getElementById('api-key-input');
+      const apiKey = input.value.trim();
+      if (!apiKey) return;
+
+      store.giphyApiKey = apiKey;
+      await window.buddy.setGiphyApiKey(apiKey);
+      input.value = '';
+      renderSetup();
+      document.getElementById('chat-input').focus();
+    }
+
+    async function sendMessage(event) {
+      event.preventDefault();
+      if (busy) return;
+
+      if (!store.giphyApiKey) {
+        setStatus('Paste a GIPHY key first');
+        document.getElementById('api-key-input').focus();
+        return;
+      }
+
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      busy = true;
+      setStatus('Searching GIPHY...');
+      input.value = '';
+      store.chat.push({ role: 'user', content: text });
+      renderMessages();
+
+      try {
+        const gif = await window.buddy.searchGiphy(text);
+        store.chat.push({
+          role: 'assistant',
+          content: 'Quack. Found one.',
+          gif,
+        });
+        setStatus('Ready');
+      } catch (error) {
+        store.chat.push({
+          role: 'assistant',
+          content: 'Quack, GIPHY did not return a looping video. Check the key or try another prompt.',
+        });
+        setStatus('GIPHY error');
+      } finally {
+        store.chat = store.chat.slice(-30);
+        await window.buddy.setStore(store);
+        busy = false;
+        renderMessages();
+        input.focus();
+      }
+    }
+
+    function setStatus(text) {
+      document.getElementById('chat-status').textContent = text;
+    }
+
+    document.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-open-url]');
+      if (!button) return;
+      window.buddy.openExternal(button.dataset.openUrl);
+    });
+
+    init();
+  </script>
+</body>
+</html>

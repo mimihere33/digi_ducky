@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=340">
+  <title>Clock - Quack Buddy</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .content {
+      gap: 12px;
+    }
+
+    .clock {
+      color: var(--text);
+      font-size: 44px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .date {
+      color: var(--text-dim);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .weather-card {
+      max-width: 238px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .weather-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.38);
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .weather-info {
+      min-width: 0;
+    }
+
+    .weather-temp {
+      color: var(--text);
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .weather-desc,
+    .weather-city,
+    .quote-text {
+      color: var(--text-dim);
+      font-size: 12px;
+    }
+
+    .quote-box {
+      max-width: 250px;
+      padding: 12px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <div class="titlebar">
+      <button class="window-btn theme" title="Change background theme" onclick="cycleTheme()">theme</button>
+      <button class="window-btn close" title="Close" onclick="window.buddy.closeApp()">close</button>
+    </div>
+
+    <nav class="side-nav" data-side-nav></nav>
+
+    <main class="content">
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="date" id="date">Loading</div>
+
+      <section class="weather-card panel">
+        <div class="weather-icon" id="weather-icon">--</div>
+        <div class="weather-info">
+          <div class="weather-temp" id="weather-temp">-- C</div>
+          <div class="weather-desc" id="weather-desc">Demo weather</div>
+          <div class="weather-city" id="weather-city">Local</div>
+        </div>
+      </section>
+
+      <section class="quote-box panel">
+        <div class="quote-text" id="quote">Loading a small note</div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    const OWM_KEY = '';
+    const OWM_CITY = 'Indore';
+    const QUOTES = [
+      'One small win still counts.',
+      'Rest is part of the work.',
+      'A gentle start is still a start.',
+      'Quack softly, then continue.',
+      'Your effort is enough for this moment.',
+      'Make the next step tiny and real.',
+    ];
+    const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    async function init() {
+      await bootShell('clock');
+      tickClock();
+      setInterval(tickClock, 1000);
+      setQuote();
+      fetchWeather();
+      setInterval(fetchWeather, 10 * 60 * 1000);
+    }
+
+    function tickClock() {
+      const now = new Date();
+      document.getElementById('clock').textContent = [
+        String(now.getHours()).padStart(2, '0'),
+        String(now.getMinutes()).padStart(2, '0'),
+        String(now.getSeconds()).padStart(2, '0'),
+      ].join(':');
+      document.getElementById('date').textContent = `${DAYS[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}`;
+    }
+
+    async function fetchWeather() {
+      if (!OWM_KEY) {
+        const hour = new Date().getHours();
+        const night = hour < 6 || hour >= 20;
+        applyWeather({
+          icon: night ? 'N' : 'S',
+          temp: '24 C',
+          desc: night ? 'quiet night' : 'partly cloudy',
+          city: OWM_CITY,
+        });
+        return;
+      }
+
+      try {
+        const url = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(OWM_CITY)}&appid=${OWM_KEY}&units=metric`;
+        const response = await fetch(url);
+        const data = await response.json();
+        applyWeather({
+          icon: data.weather?.[0]?.main?.slice(0, 1) || 'W',
+          temp: `${Math.round(data.main.temp)} C`,
+          desc: data.weather?.[0]?.description || 'weather',
+          city: data.name || OWM_CITY,
+        });
+      } catch {
+        document.getElementById('weather-desc').textContent = 'offline';
+      }
+    }
+
+    function applyWeather(weather) {
+      document.getElementById('weather-icon').textContent = weather.icon;
+      document.getElementById('weather-temp').textContent = weather.temp;
+      document.getElementById('weather-desc').textContent = weather.desc;
+      document.getElementById('weather-city').textContent = weather.city;
+    }
+
+    function setQuote() {
+      const today = new Date().toISOString().slice(0, 10);
+      let hash = 0;
+      for (const char of today) hash = (hash * 31 + char.charCodeAt(0)) & 0xffff;
+      document.getElementById('quote').textContent = QUOTES[hash % QUOTES.length];
+    }
+
+    init();
+  </script>
+</body>
+</html>
